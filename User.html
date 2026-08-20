@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SMM PRO User Panel</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+
+body{
+    background:#060a12;
+    color:white;
+    min-height:100vh;
+}
+
+.header{
+    padding:16px 20px;
+    background:#0b1220;
+    border-bottom:1px solid #223149;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:900;
+}
+
+.logo span{color:#00e5ff}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#101827;
+    border:1px solid #24344d;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 15px 40px #0007;
+}
+
+input,select{
+    width:100%;
+    padding:14px;
+    margin:8px 0;
+    background:#080e18;
+    color:white;
+    border:1px solid #293a54;
+    border-radius:10px;
+    outline:none;
+}
+
+button{
+    border:0;
+    padding:13px 18px;
+    border-radius:10px;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+    background:linear-gradient(135deg,#00c9e8,#684cff);
+}
+
+.logout{
+    background:#30151c;
+}
+
+.balance{
+    font-size:32px;
+    font-weight:bold;
+    color:#00e5ff;
+    margin:10px 0;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.stat{
+    background:#0b1220;
+    padding:18px;
+    border-radius:14px;
+    border:1px solid #202e44;
+}
+
+.stat small{
+    color:#8190a7;
+}
+
+.stat h2{
+    margin-top:8px;
+}
+
+.hidden{display:none}
+
+.status{
+    color:#39ef82;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+td,th{
+    padding:12px;
+    border-bottom:1px solid #26354a;
+    text-align:left;
+}
+
+th{color:#8290a8}
+
+@media(max-width:600px){
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .container{
+        padding:12px;
+    }
+
+    table{
+        min-width:600px;
+    }
+
+    .tableBox{
+        overflow:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="logo">
+        SMM<span>PRO</span>
+    </div>
+
+    <button id="logoutBtn" class="logout hidden">
+        Logout
+    </button>
+
+</header>
+
+
+<div class="container">
+
+<!-- LOGIN -->
+
+<div id="authBox" class="card">
+
+    <h2>🔐 User Login</h2>
+
+    <input
+        id="email"
+        type="email"
+        placeholder="Email"
+    >
+
+    <input
+        id="password"
+        type="password"
+        placeholder="Password"
+    >
+
+    <button id="loginBtn">
+        Login
+    </button>
+
+    <button id="signupBtn">
+        Create Account
+    </button>
+
+    <p id="message" style="margin-top:15px;color:#ffbd45"></p>
+
+</div>
+
+
+<!-- USER PANEL -->
+
+<div id="userPanel" class="hidden">
+
+    <div class="card">
+
+        <h2>Welcome 👋</h2>
+
+        <p id="userEmail"
+           style="color:#8796ad;margin-top:8px">
+        </p>
+
+        <div class="balance">
+            ₹<span id="balance">0</span>
+        </div>
+
+        <small style="color:#8190a7">
+            Available Balance
+        </small>
+
+    </div>
+
+
+    <div class="stats">
+
+        <div class="stat">
+            <small>Total Orders</small>
+            <h2 id="totalOrders">0</h2>
+        </div>
+
+        <div class="stat">
+            <small>Completed</small>
+            <h2>0</h2>
+        </div>
+
+        <div class="stat">
+            <small>Pending</small>
+            <h2>0</h2>
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>🛒 New Order</h2>
+
+        <br>
+
+        <select id="service">
+
+            <option value="Instagram Followers">
+                Instagram Followers
+            </option>
+
+            <option value="Instagram Likes">
+                Instagram Likes
+            </option>
+
+            <option value="YouTube Views">
+                YouTube Views
+            </option>
+
+            <option value="Telegram Members">
+                Telegram Members
+            </option>
+
+        </select>
+
+        <input
+            id="orderLink"
+            placeholder="Post/Profile Link"
+        >
+
+        <input
+            id="quantity"
+            type="number"
+            placeholder="Quantity"
+            value="1000"
+        >
+
+        <button id="orderBtn">
+            🚀 Place Order
+        </button>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>📦 My Orders</h2>
+
+        <br>
+
+        <div class="tableBox">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ordersList">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    collection,
+    addDoc,
+    query,
+    where,
+    getDocs,
+    serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+/* YOUR FIREBASE CONFIG */
+
+const firebaseConfig = {
+
+    apiKey:
+    "AIzaSyDriuosRKdaSMhRVn6LfAMWx5zuQnYat4k",
+
+    authDomain:
+    "smm-panel-9cc80.firebaseapp.com",
+
+    projectId:
+    "smm-panel-9cc80",
+
+    storageBucket:
+    "smm-panel-9cc80.firebasestorage.app",
+
+    messagingSenderId:
+    "1016489417406",
+
+    appId:
+    "1:1016489417406:web:fc2aaada9c07ac521c9cef"
+
+};
+
+
+/* INITIALIZE */
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+/* ELEMENTS */
+
+const authBox =
+document.getElementById("authBox");
+
+const userPanel =
+document.getElementById("userPanel");
+
+const logoutBtn =
+document.getElementById("logoutBtn");
+
+const message =
+document.getElementById("message");
+
+
+/* SIGNUP */
+
+document.getElementById("signupBtn")
+.addEventListener("click", async () => {
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    if(!email || !password){
+
+        message.innerText =
+        "Email aur password enter karo.";
+
+        return;
+    }
+
+    if(password.length < 6){
+
+        message.innerText =
+        "Password minimum 6 characters ka hona chahiye.";
+
+        return;
+    }
+
+    try{
+
+        const result =
+        await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        const uid = result.user.uid;
+
+        await setDoc(
+            doc(db,"users",uid),
+            {
+                email:email,
+                balance:0,
+                totalOrders:0,
+                createdAt:serverTimestamp()
+            }
+        );
+
+        message.innerText =
+        "Account successfully create ho gaya.";
+
+    }catch(error){
+
+        message.innerText =
+        error.message;
+
+    }
+
+});
+
+
+/* LOGIN */
+
+document.getElementById("loginBtn")
+.addEventListener("click", async () => {
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    try{
+
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        message.innerText =
+        "Login successful.";
+
+    }catch(error){
+
+        message.innerText =
+        error.message;
+
+    }
+
+});
+
+
+/* AUTH STATE */
+
+onAuthStateChanged(auth, async (user) => {
+
+    if(user){
+
+        authBox.classList.add("hidden");
+
+        userPanel.classList.remove("hidden");
+
+        logoutBtn.classList.remove("hidden");
+
+        document.getElementById("userEmail")
+        .innerText = user.email;
+
+        await loadUserData(user.uid);
+
+        await loadOrders(user.uid);
+
+    }else{
+
+        authBox.classList.remove("hidden");
+
+        userPanel.classList.add("hidden");
+
+        logoutBtn.classList.add("hidden");
+
+    }
+
+});
+
+
+/* USER DATA */
+
+async function loadUserData(uid){
+
+    const userRef =
+    doc(db,"users",uid);
+
+    const snap =
+    await getDoc(userRef);
+
+    if(snap.exists()){
+
+        const data = snap.data();
+
+        document.getElementById("balance")
+        .innerText =
+        data.balance || 0;
+
+        document.getElementById("totalOrders")
+        .innerText =
+        data.totalOrders || 0;
+
+    }
+
+}
+
+
+/* PLACE ORDER */
+
+document.getElementById("orderBtn")
+.addEventListener("click", async () => {
+
+    const user = auth.currentUser;
+
+    if(!user) return;
+
+    const service =
+    document.getElementById("service").value;
+
+    const link =
+    document.getElementById("orderLink").value.trim();
+
+    const quantity =
+    Number(document.getElementById("quantity").value);
+
+    if(!link){
+
+        alert("Link enter karo.");
+
+        return;
+    }
+
+    if(quantity < 100){
+
+        alert("Minimum quantity 100 hai.");
+
+        return;
+    }
+
+    try{
+
+        await addDoc(
+            collection(db,"orders"),
+            {
+                uid:user.uid,
+                email:user.email,
+                service:service,
+                link:link,
+                quantity:quantity,
+                status:"Pending",
+                createdAt:serverTimestamp()
+            }
+        );
+
+        const userRef =
+        doc(db,"users",user.uid);
+
+        const snap =
+        await getDoc(userRef);
+
+        const data =
+        snap.exists() ? snap.data() : {};
+
+        await setDoc(
+            userRef,
+            {
+                totalOrders:
+                (data.totalOrders || 0) + 1
+            },
+            {merge:true}
+        );
+
+        alert("Order successfully submit ho gaya.");
+
+        document.getElementById("orderLink").value="";
+
+        await loadUserData(user.uid);
+
+        await loadOrders(user.uid);
+
+    }catch(error){
+
+        alert(error.message);
+
+    }
+
+});
+
+
+/* LOAD ORDERS */
+
+async function loadOrders(uid){
+
+    const list =
+    document.getElementById("ordersList");
+
+    list.innerHTML = "";
+
+    const q =
+    query(
+        collection(db,"orders"),
+        where("uid","==",uid)
+    );
+
+    const snapshot =
+    await getDocs(q);
+
+    snapshot.forEach(item => {
+
+        const data = item.data();
+
+        const row =
+        document.createElement("tr");
+
+        row.innerHTML = `
+
+        <td>${data.service || "-"}</td>
+
+        <td>${data.quantity || "-"}</td>
+
+        <td>
+            <span class="status">
+                ${data.status || "Pending"}
+            </span>
+        </td>
+
+        `;
+
+        list.appendChild(row);
+
+    });
+
+}
+
+
+/* LOGOUT */
+
+logoutBtn.addEventListener(
+    "click",
+    async () => {
+
+        await signOut(auth);
+
+    }
+);
+
+</script>
+
+</body>
+</html>
